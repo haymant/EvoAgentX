@@ -19,6 +19,7 @@ class OpenAILLMConfig(LLMConfig):
 
     llm_type: str = "OpenAILLM"
     openai_key: Optional[str] = Field(default=None, description="the API key used to authenticate OpenAI requests")
+    openai_base: Optional[str] = Field(default=None, description="Base URL for OpenAI-compatible API endpoints (e.g. https://api.openai.com/v1). Use to point to a custom OpenAI-compatible service or proxy.")
 
     # generation parameters
     temperature: Optional[float] = Field(default=None, description="the temperature used to scaling logits")

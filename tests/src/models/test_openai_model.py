@@ -48,3 +48,11 @@ def test_openai_generation(mocker):
     assert str(output) == "Beijing"
     assert cost_manager.total_tokens[model_name] > 23*4 
 
+    # test custom OpenAI-compatible base URL is accepted and still works (uses same mocked completion)
+    config_custom = OpenAILLMConfig(model=model_name, openai_key="mock_openai_key", openai_base="https://custom.openai.local/v1", output_response=False)
+    model_custom = OpenAILLM(config_custom)
+    output = model_custom.generate(prompt=prompt, system_message=system_prompt)
+    assert isinstance(output, LLMOutputParser)
+    assert output.content == "Beijing"
+    assert str(output) == "Beijing"
+

@@ -21,7 +21,7 @@ class OpenAILLM(BaseLLM):
         config: OpenAILLMConfig = self.config
         self._client = self._init_client(config) # OpenAI(api_key=config.openai_key)
         self._default_ignore_fields = [
-            "llm_type", "output_response", "openai_key", "deepseek_key", "anthropic_key", 
+            "llm_type", "output_response", "openai_key", "openai_base", "deepseek_key", "anthropic_key", 
             "gemini_key", "meta_llama_key", "openrouter_key", "openrouter_base", "perplexity_key", 
             "groq_key"
         ] # parameters in OpenAILLMConfig that are not OpenAI models' input parameters 
@@ -29,7 +29,11 @@ class OpenAILLM(BaseLLM):
             raise KeyError(f"'{self.config.model}' is not a valid OpenAI model name!")
     
     def _init_client(self, config: OpenAILLMConfig):
-        client = OpenAI(api_key=config.openai_key)
+        # allow specifying a custom OpenAI-compatible base URL (e.g. proxy or alternative provider)
+        if getattr(config, "openai_base", None):
+            client = OpenAI(api_key=config.openai_key, base_url=config.openai_base)
+        else:
+            client = OpenAI(api_key=config.openai_key)
         return client
 
     def formulate_messages(self, prompts: List[str], system_messages: Optional[List[str]] = None) -> List[List[dict]]:
